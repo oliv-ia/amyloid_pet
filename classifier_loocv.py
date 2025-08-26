@@ -9,6 +9,8 @@ from sklearn.metrics import (
     f1_score, confusion_matrix, roc_curve
 )
 import matplotlib.pyplot as plt
+from joblib import dump
+
 # Leave one out cross validation function
 # This is a function- a function is a reusable piece of code that can be called later with different parameters
 def evaluate_logistic_loocv(X, y):
@@ -93,6 +95,15 @@ def main():
 
     X = df[input_features]
     y = df[target_column]
+
+    # Fit model on full data and save it
+    classifier = Pipeline([
+        ('scaler', StandardScaler()),
+        ('logreg', LogisticRegression(solver='lbfgs', max_iter=1000))
+    ])
+    classifier.fit(X, y)
+    dump(classifier, 'logreg_loocv_model.joblib') # Change the pathname as needed
+    print('Trained model saved!')
 
     # Calling the LOOCV evaluation function
     results, y_true, y_prob, y_pred = evaluate_logistic_loocv(X, y)
